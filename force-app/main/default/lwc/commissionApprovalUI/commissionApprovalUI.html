@@ -1,0 +1,70 @@
+    <template>
+        <template if:true={isLoading}>
+            <lightning-spinner
+               alternative-text="Loading"
+               size="medium">
+           </lightning-spinner>
+       </template>
+
+    <div class="manager-header">
+
+        <h1>Commission Approval Dashboard</h1>
+
+        <p>
+            Review and approve agent commissions.
+        </p>
+
+    </div>
+
+    <template if:true={properties.length}>
+
+        <div class="property-grid">
+
+            <template for:each={properties} for:item="property">
+
+                <div key={property.Id} class="property-card">
+
+                    <div class="property-body">
+
+                        <h2>{property.Name}</h2>
+
+                        <p>
+                            Agent:
+                            {property.Agent__r.Name}
+                        </p>
+
+                        <p>
+                            Price:
+                            ₹{property.Sales_Price__c}
+                        </p>
+
+                        <lightning-input
+                           type="number"
+                           label="Commission %"
+                           value={property.Agent_Commission_Percentage__c}
+                           data-id={property.Id}
+                           onchange={handleCommissionChange}>
+                        </lightning-input>
+
+                        <div class="slds-m-top_medium">
+
+                            <lightning-button
+                                label="Approve Commission"
+                                variant="success"
+                                data-id={property.Id}
+                                onclick={handleApprove}>
+                            </lightning-button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </template>
+
+        </div>
+
+    </template>
+
+</template>

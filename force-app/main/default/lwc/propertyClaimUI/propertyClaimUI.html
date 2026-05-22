@@ -1,0 +1,206 @@
+<template>
+    <div class="hero">
+        <h1>Find Properties for Your Clients</h1>
+        <p>Search available properties by city, state, and claim them instantly.</p>
+
+        <div class="search-box">
+            <lightning-layout multiple-rows>
+                <lightning-layout-item size="12" medium-device-size="5" padding="around-small">
+                    <lightning-input
+                        type="text"
+                        label="City"
+                        value={city}
+                        onchange={handleCityChange}>
+                    </lightning-input>
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="5" padding="around-small">
+                    <lightning-input
+                        type="text"
+                        label="State"
+                        value={state}
+                        onchange={handleStateChange}>
+                    </lightning-input>
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="3" padding="around-small">
+
+                <lightning-combobox
+                        label="Budget"
+                        value={selectedBudget}
+                        options={budgetOptions}
+                        onchange={handleBudgetChange}>
+                </lightning-combobox>
+
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="2" padding="around-small">
+                    <div class="slds-m-top_large">
+                        <lightning-button
+                            label="Search"
+                            variant="brand"
+                            onclick={handleSearch}>
+                        </lightning-button>
+                    </div>
+                </lightning-layout-item>
+            </lightning-layout>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+    <div class="stat-card">
+        <p class="stat-label">Open Properties</p>
+        <h2>{openPropertyCount}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Total Listing Value</p>
+        <h2>₹{totalListingValue}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Average Price</p>
+        <h2>₹{averagePrice}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Selected Properties</p>
+        <h2>{selectedCount}</h2>
+    </div>
+    </div>
+
+    <lightning-card title="Available Properties">
+        <div class="slds-p-around_medium">
+            <template if:true={properties.length}>
+                <div class="property-grid">
+                    <template for:each={paginatedProperties} for:item="property">
+
+    <div key={property.Id} class="property-card">
+
+        <div class="bulk-actions">
+    <lightning-button
+    label="Claim Selected"
+    variant="brand"
+    data-mode="redirect"
+    onclick={openBulkClaimModal}>
+    </lightning-button>
+
+    <lightning-button
+    label="Claim and Continue"
+    variant="success"
+    class="slds-m-left_small"
+    data-mode="continue"
+    onclick={openBulkClaimModal}>
+   </lightning-button>
+</div>
+        
+        <div class="property-image">
+
+            <img
+                src={propertyImage}
+                alt="Property Image"
+            />
+
+        </div>
+
+        <div class="property-body">
+
+            <h2>{property.Name}</h2>
+
+            <div class="price">
+                ₹{property.Sales_Price__c}
+            </div>
+
+            <div class="location">
+                {property.Property_City__c},
+                {property.Property_State__c}
+            </div>
+
+            <div class="slds-m-top_small">
+                <span class="badge">{property.Status__c}</span>
+            </div>
+
+            <div class="slds-m-top_medium">
+               <lightning-input
+                  type="checkbox"
+                  label="Select Property"
+                  data-id={property.Id}
+                  checked={property.isSelected}
+                  onchange={handlePropertySelection}>
+                </lightning-input>
+            </div>
+
+            <div class="slds-m-top_medium">
+
+                <lightning-button
+                    label="Claim Property"
+                    variant="success"
+                    data-id={property.Id}
+                    onclick={handleSingleClaim}>
+                </lightning-button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</template>
+                </div>
+            </template>
+
+            <template if:false={properties.length}>
+                <p>No open properties found. Create properties with Status = Open.</p>
+            </template>
+        </div>
+
+        <div class="pagination">
+    <lightning-button label="First" onclick={goFirst} disabled={isFirstPage}></lightning-button>
+    <lightning-button label="Previous" onclick={goPrevious} disabled={isFirstPage}></lightning-button>
+
+    <span class="page-info">
+        Page {currentPage} of {totalPages}
+    </span>
+
+    <lightning-button label="Next" onclick={goNext} disabled={isLastPage}></lightning-button>
+    <lightning-button label="Last" onclick={goLast} disabled={isLastPage}></lightning-button>
+</div>
+
+
+    </lightning-card>
+
+    <template if:true={showClaimModal}>
+    <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+        <div class="slds-modal__container">
+
+            <header class="slds-modal__header">
+                <h2 class="slds-text-heading_medium">Claim Property</h2>
+            </header>
+
+            <div class="slds-modal__content slds-p-around_medium">
+                <lightning-combobox
+                    label="Select Agent"
+                    value={selectedAgentId}
+                    options={agentOptions}
+                    onchange={handleAgentChange}>
+                </lightning-combobox>
+            </div>
+
+            <footer class="slds-modal__footer">
+                <lightning-button label="Cancel" onclick={closeClaimModal}></lightning-button>
+                <lightning-button
+                    class="slds-m-left_small"
+                    label="Confirm Claim"
+                    variant="brand"
+                    onclick={confirmClaim}>
+                </lightning-button>
+            </footer>
+
+        </div>
+    </section>
+
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</template>
+
+
+</template>
